@@ -89,6 +89,15 @@ spec:
             name: stripeapisvc
             port:
               number: 2020
+  - host: "squareup.flexrewards.io"
+    http:
+      paths:
+      - pathType: ImplementationSpecific
+        backend:
+          service:
+            name: squareupapisvc
+            port:
+              number: 2021
   - host: "online.flexrewards.io"
     http:
       paths:
