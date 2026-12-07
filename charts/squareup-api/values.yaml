@@ -18,8 +18,8 @@ env:
     USERS_SVC_ADDR: userssvc:50010
 
     GCP_PROJECT_ID: "flex-rewards"
-    # The key name the squareup-api-secrets Secret must be created with (not yet on Prod).
-    GCP_SERVICE_ACCOUNT_CRED_FILE: "/secrets/squareup-service/squareup-api-flex-rewards.json"
+    # The key name in the squareup-api-secrets Secret; a new key file means a new name here.
+    GCP_SERVICE_ACCOUNT_CRED_FILE: "/secrets/squareup-service/squareup-api-flex-rewards-prod-7208aa3f94ae.json"
     GCP_SERVICE_ACCOUNT_ACCESS_ID: "squareup-api@flex-rewards.iam.gserviceaccount.com"
 
     # Placeholder: Prod's Square application id is not known yet. Replace before deploying.
