@@ -32,6 +32,8 @@ Referenced by name only; each must exist in `default` before the chart deploys.
 |---|---|---|
 | `image-signing-key` | `secret` | `imagor` (`IMAGOR_SECRET`), `image-svc` (`THUMBOR_SECRET_KEY`) — one value, both must match |
 | `notifications-api-keys` | `sendgrid-api-key`, `fcm-api-key` | `notifications-svc` |
+| `squareup-api-secrets` | GCP service account key file, `squareup-api-flex-rewards.json`, mounted at `/secrets/squareup-service` | `squareup-api` |
+| `cloudsql-squareup-credentials` | `square_access_token`, `square_application_secret`, `encryption_key`, `square_webhook_signature_key` | `squareup-api` |
 
 Plus the existing ones each deployment already names (`cloudsql-db-credentials`,
 `google-application-credentials`, `notifications-secrets`, …).

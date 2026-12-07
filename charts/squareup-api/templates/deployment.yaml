@@ -1,0 +1,88 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ template "squareup-api.fullname" . }}
+  labels:
+    app: {{ template "squareup-api.name" . }}
+    chart: {{ template "squareup-api.chart" . }}
+    release: {{ .Release.Name }}
+    heritage: {{ .Release.Service }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ template "squareup-api.name" . }}
+      release: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app: {{ template "squareup-api.name" . }}
+        release: {{ .Release.Name }}
+    spec:
+      containers:
+        - name: {{ .Chart.Name }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "64Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+          readinessProbe:
+            httpGet:
+              path: "/healthcheck"
+              port: 2021
+              scheme: HTTP
+            initialDelaySeconds: 5
+            periodSeconds: 60
+            failureThreshold: 3
+            timeoutSeconds: 1
+            successThreshold: 1
+          livenessProbe:
+            httpGet:
+              path: "/healthcheck"
+              port: 2021
+              scheme: HTTP
+            initialDelaySeconds: 5
+            periodSeconds: 60
+            failureThreshold: 3
+            timeoutSeconds: 1
+            successThreshold: 1
+          ports:
+            - name: squareup-api
+              containerPort: {{ .Values.service.port }}
+          volumeMounts:
+            - name: secrets
+              mountPath: /secrets/squareup-service
+              readOnly: true
+          env:
+            {{- range $key, $value := .Values.env.data }}
+            - name: {{ $key }}
+              value: {{ $value | quote }}
+            {{- end}}
+            - name: SQUARE_ACCESS_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: cloudsql-squareup-credentials
+                  key: square_access_token
+            - name: SQUARE_APPLICATION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: cloudsql-squareup-credentials
+                  key: square_application_secret
+            - name: ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: cloudsql-squareup-credentials
+                  key: encryption_key
+            - name: SQUARE_WEBHOOK_SIGNATURE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: cloudsql-squareup-credentials
+                  key: square_webhook_signature_key
+      volumes:
+        - name: secrets
+          secret:
+            secretName: squareup-api-secrets
