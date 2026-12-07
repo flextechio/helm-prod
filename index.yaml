@@ -351,6 +351,16 @@ entries:
     urls:
     - script-svc-0.1.0.tgz
     version: 0.1.0
+  squareup-api:
+  - apiVersion: v1
+    appVersion: "1.0"
+    created: "2026-12-07T01:18:16.437404344Z"
+    description: squareup-api entry point
+    digest: aae32e0b98d8de106a2df3d46b2f24b01ff5d43dcadfd854ade19997932ab354
+    name: squareup-api
+    urls:
+    - squareup-api-0.1.0.tgz
+    version: 0.1.0
   stripe-api:
   - apiVersion: v1
     appVersion: "1.0"
@@ -431,4 +441,4 @@ entries:
     urls:
     - web-app-0.1.0.tgz
     version: 0.1.0
-generated: "2026-11-18T01:40:33.300159143Z"
+generated: "2026-12-07T01:18:16.437426175Z"
