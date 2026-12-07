@@ -1,0 +1,36 @@
+---
+replicaCount: 1
+image:
+  repository: asia.gcr.io/flex-rewards/squareup-api
+  tag: latest
+  pullPolicy: IfNotPresent
+service:
+  name: squareupapisvc
+  type: NodePort
+  port: 2021
+env:
+  data:
+    HTTP_PORT: :2021
+    LOG_ENV: "production"
+    LOG_FORMAT: "stackdriver"
+    POS_GATEWAY_SVC_ADDR: posgatewaysvc:50190
+    PERMISSIONS_SVC_ADDR: permissionssvc:50030
+    USERS_SVC_ADDR: userssvc:50010
+
+    GCP_PROJECT_ID: "flex-rewards"
+    # The key name the squareup-api-secrets Secret must be created with (not yet on Prod).
+    GCP_SERVICE_ACCOUNT_CRED_FILE: "/secrets/squareup-service/squareup-api-flex-rewards.json"
+    GCP_SERVICE_ACCOUNT_ACCESS_ID: "squareup-api@flex-rewards.iam.gserviceaccount.com"
+
+    # Placeholder: Prod's Square application id is not known yet. Replace before deploying.
+    SQUARE_APPLICATION_ID: "REPLACE-with-production-application-id"
+    SQUARE_ENVIRONMENT: "production"
+    # Host is proposed, not yet in the ingress or DNS.
+    SQUARE_REDIRECT_URI: "https://squareup.flexrewards.io/v1/callback"
+    SQUARE_WEBHOOK_NOTIFICATION_URL: "https://squareup.flexrewards.io/v1/webhook"
+
+    PORTAL_URL: "https://dashboard.flexrewards.io"
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

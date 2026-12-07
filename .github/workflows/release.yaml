@@ -115,6 +115,7 @@ jobs:
             rewards-svc
             scribe-svc
             script-svc
+            squareup-api
             stripe-api
             update-applinks-job
             update-program-reward-job

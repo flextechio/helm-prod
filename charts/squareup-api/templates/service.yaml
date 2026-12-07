@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.service.name }}
+  annotations:
+    cloud.google.com/backend-config: '{"default": "{{ .Values.service.name }}-backendconfig"}'
+  labels:
+    app: {{ template "squareup-api.name" . }}
+    chart: {{ template "squareup-api.chart" . }}
+    release: {{ .Release.Name }}
+    heritage: {{ .Release.Service }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - port: {{ .Values.service.port }}
+      protocol: TCP
+  selector:
+    app: {{ template "squareup-api.name" . }}
+    release: {{ .Release.Name }}
