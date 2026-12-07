@@ -65,22 +65,23 @@ spec:
             - name: SQUARE_ACCESS_TOKEN
               valueFrom:
                 secretKeyRef:
-                  name: cloudsql-squareup-credentials
+                  name: cloud-squareup-credentials
                   key: square_access_token
             - name: SQUARE_APPLICATION_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: cloudsql-squareup-credentials
+                  name: cloud-squareup-credentials
                   key: square_application_secret
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:
-                  name: cloudsql-squareup-credentials
+                  # Prod's name, shared with companies-svc: both must use one encryption_key
+                  name: cloud-squareup-credentials
                   key: encryption_key
             - name: SQUARE_WEBHOOK_SIGNATURE_KEY
               valueFrom:
                 secretKeyRef:
-                  name: cloudsql-squareup-credentials
+                  name: cloud-squareup-credentials
                   key: square_webhook_signature_key
       volumes:
         - name: secrets
