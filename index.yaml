@@ -273,6 +273,15 @@ entries:
   portal-api:
   - apiVersion: v1
     appVersion: "1.0"
+    created: "2026-12-09T05:04:41.966292943Z"
+    description: portal-api entry point for merchants
+    digest: 1db97a0a885181e4c75d3a084e38d842dfd1f70435af90b12566b4c6db2d95d9
+    name: portal-api
+    urls:
+    - portal-api-0.1.4.tgz
+    version: 0.1.4
+  - apiVersion: v1
+    appVersion: "1.0"
     created: "2026-11-18T00:07:12.613236157Z"
     description: portal-api entry point for merchants
     digest: 1ba0dbd3cecc7ed8ebf3cd667167c89a4a0931d1d74fc542d9b2784a80cf9137
@@ -291,6 +300,15 @@ entries:
     - portal-web-0.1.0.tgz
     version: 0.1.0
   pos-gateway-svc:
+  - apiVersion: v1
+    appVersion: "0.1"
+    created: "2026-12-09T05:04:42.224161542Z"
+    description: POS gateway service for Kubernetes Production
+    digest: fde7fba1d769c9754c4abbe0ae76cec74e4e5d76a6492cf94322757c6201fd62
+    name: pos-gateway-svc
+    urls:
+    - pos-gateway-svc-0.1.1.tgz
+    version: 0.1.1
   - apiVersion: v1
     appVersion: "0.1"
     created: "2026-11-18T00:07:13.00912037Z"
@@ -361,6 +379,15 @@ entries:
     - script-svc-0.1.0.tgz
     version: 0.1.0
   squareup-api:
+  - apiVersion: v1
+    appVersion: "1.0"
+    created: "2026-12-09T05:04:42.517253221Z"
+    description: squareup-api entry point
+    digest: be5f7c4595136830bca3e0746907ada22c4ff4d2b6c02896c1e2da198d61bd1c
+    name: squareup-api
+    urls:
+    - squareup-api-0.1.3.tgz
+    version: 0.1.3
   - apiVersion: v1
     appVersion: "1.0"
     created: "2026-12-07T01:50:19.530136411Z"
@@ -468,4 +495,4 @@ entries:
     urls:
     - web-app-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-07T01:50:19.530157443Z"
+generated: "2026-12-09T05:04:42.517282172Z"
