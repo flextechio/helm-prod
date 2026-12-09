@@ -22,6 +22,7 @@ env:
     AUDIENCE_SVC_ADDR: audiencesvc:50140
     ALERTS_SVC_ADDR: alertssvc:50150
     COMPANIES_SVC_ADDR: companiessvc:50160
+    POS_GATEWAY_SVC_ADDR: posgatewaysvc:50190
 
 
 nodeSelector: {}

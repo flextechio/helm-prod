@@ -22,10 +22,8 @@ env:
     GCP_SERVICE_ACCOUNT_CRED_FILE: "/secrets/squareup-service/squareup-api-flex-rewards-prod-7208aa3f94ae.json"
     GCP_SERVICE_ACCOUNT_ACCESS_ID: "squareup-api@flex-rewards.iam.gserviceaccount.com"
 
-    # Placeholder: Prod's Square application id is not known yet. Replace before deploying.
-    SQUARE_APPLICATION_ID: "REPLACE-with-production-application-id"
-    SQUARE_ENVIRONMENT: "production"
-    # Host is proposed, not yet in the ingress or DNS.
+    # SQUARE_APPLICATION_ID and SQUARE_ENVIRONMENT come from cloud-squareup-credentials, as on
+    # Staging, so switching Square app is a Secret patch and a restart, not a chart change.
     SQUARE_REDIRECT_URI: "https://squareup.flexrewards.io/v1/callback"
     SQUARE_WEBHOOK_NOTIFICATION_URL: "https://squareup.flexrewards.io/v1/webhook"
 
