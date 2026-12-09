@@ -2,4 +2,4 @@ apiVersion: v1
 appVersion: "0.1"
 description: POS gateway service for Kubernetes Production
 name: pos-gateway-svc
-version: 0.1.0
+version: 0.1.1

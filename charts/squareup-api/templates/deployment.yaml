@@ -72,6 +72,16 @@ spec:
                 secretKeyRef:
                   name: cloud-squareup-credentials
                   key: square_application_secret
+            - name: SQUARE_APPLICATION_ID
+              valueFrom:
+                secretKeyRef:
+                  name: cloud-squareup-credentials
+                  key: square_application_id
+            - name: SQUARE_ENVIRONMENT
+              valueFrom:
+                secretKeyRef:
+                  name: cloud-squareup-credentials
+                  key: square_environment
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:

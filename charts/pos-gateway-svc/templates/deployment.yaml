@@ -1,10 +1,4 @@
-# WRITTEN, NOT INSTALLED (see values.yaml). Before this is ever deployed: Prod is meshed with
-# Linkerd and Staging is not yet, so this is the first meshed run of this workload and must wait
-# for a meshed rehearsal in Staging first. It will also need `config.linkerd.io/shutdown-grace-
-# period` set above the app's drain window (no chart in the estate sets this today, so there is
-# no precedent to copy), and its own linkerd-proxy memory limits — the image-svc numbers are for
-# a different workload and are not transferable. None of that is decided yet, so nothing below
-# sets it; do not invent numbers here.
+# Prod's default namespace injects Linkerd, so this is the workload's first meshed run.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -78,6 +72,30 @@ spec:
                 secretKeyRef:
                   name: cloudsql-db-credentials
                   key: password
+            - name: ENCRYPTION_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.encryptionKey.secret }}
+                  key: {{ .Values.encryptionKey.key }}
+            - name: SQUARE_APPLICATION_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.squareApplication.secret }}
+                  key: {{ .Values.squareApplication.key }}
+            - name: SQUARE_APPLICATION_ID
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.squareApplication.secret }}
+                  key: square_application_id
+            - name: SQUARE_ENVIRONMENT
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.squareApplication.secret }}
+                  key: square_environment
+          volumeMounts:
+            - name: gcp-service-account
+              mountPath: /secrets/gcp
+              readOnly: true
         - name: cloud-sql-proxy
           image: gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.1.0
           args:
@@ -98,9 +116,12 @@ spec:
             runAsNonRoot: true
           resources:
             {{- toYaml .Values.resources.cloudSqlProxy | nindent 12 }}
-      {{- if .Values.cloudsql.credentialsSecret }}
       volumes:
+        - name: gcp-service-account
+          secret:
+            secretName: {{ .Values.pubsub.serviceAccountSecret }}
+        {{- if .Values.cloudsql.credentialsSecret }}
         - name: cloudsql-instance-credentials
           secret:
             secretName: {{ .Values.cloudsql.credentialsSecret }}
-      {{- end }}
+        {{- end }}

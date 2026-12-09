@@ -1,9 +1,5 @@
-# pos-gateway-svc: gRPC only in Phase 1 — no HTTP tier, no ingress, no BackendConfig yet.
-# WRITTEN, NOT INSTALLED. There is no helm-prod chart repo yet (§1.5 of the infra plan), Prod is
-# still Helm 2 / Tiller from the build server, and Prod is meshed with Linkerd while Staging is
-# not (§7) — this chart exists so the three repos don't diverge on day one, not for a deploy.
-#
-# Mirrors helm-dev/charts/pos-gateway-svc, re-pointed at the Prod project, instance and database.
+# pos-gateway-svc: gRPC only, no HTTP tier or ingress.
+# Mirrors helm-staging/charts/pos-gateway-svc, re-pointed at the Prod project, instance and database.
 replicaCount: 1
 
 image:
@@ -24,17 +20,28 @@ env:
     LOG_FORMAT: "stackdriver"
     LOG_DEBUG: "false"
     GCP_PROJECT_ID: "flex-rewards"
-    # Phase 1: the service opens no database connection yet (nothing reads or writes). Set now
-    # so the pod is shaped the same way from day one. Change PG_NAME together with
-    # cmd/db/config.yml's gcp_prod entry.
+    # Pub/Sub runs as companies-svc's service account, mounted from pubsub.serviceAccountSecret.
+    GCP_SERVICE_ACCOUNT_CRED_FILE: "/secrets/gcp/companies-service-flex-rewards-e38ffdf7d67f.json"
+    # Change PG_NAME together with cmd/db/config.yml.
     PG_HOST: "127.0.0.1"
     PG_NAME: "flex_pos_gateway_prod"
     PG_PORT: "5432"
     PG_SSLMODE: "disable"
-    # The last wall on the Square integration. Must be turned on in a deployment's own values,
-    # never here — squareup-api still owns Square traffic until the gateway absorbs it.
-    POS_SQUARE_ENABLED: "false"
-    SQUARE_ENVIRONMENT: "production"
+    COMPANIES_SVC_ADDR: "companiessvc:50160"
+    PERMISSIONS_SVC_ADDR: "permissionssvc:50030"
+    # SQUARE_ENVIRONMENT and SQUARE_APPLICATION_ID come from squareApplication's Secret below,
+    # the same one squareup-api reads.
+
+# Secrets are referenced by name only; their values never belong in this chart.
+pubsub:
+  serviceAccountSecret: companies-secrets
+# Decrypts stored Square tokens: the same key squareup-api and companies-svc use.
+encryptionKey:
+  secret: cloud-squareup-credentials
+  key: encryption_key
+squareApplication:
+  secret: cloud-squareup-credentials
+  key: square_application_secret
 
 # Which database this pod is shaped to talk to. Any other deployment MUST override both
 # instance and credentials together — a copy of this chart with only one of them changed points
