@@ -202,6 +202,15 @@ entries:
   loyalty-svc:
   - apiVersion: v1
     appVersion: "1.0"
+    created: "2026-12-10T06:25:38.64669184Z"
+    description: Loyalty Service for Kubernetes Dev
+    digest: 1a2b03ace35d5519fd0a4cb75841295e87a1cbe646f379ed06d185507d3addb9
+    name: loyalty-svc
+    urls:
+    - loyalty-svc-0.1.3.tgz
+    version: 0.1.3
+  - apiVersion: v1
+    appVersion: "1.0"
     created: "2026-11-18T00:07:10.479856427Z"
     description: Loyalty Service for Kubernetes Dev
     digest: de5af620384bc421dfa1713af55334a682a7e8acfdb2700be80e5dbab07a4fa8
@@ -477,6 +486,15 @@ entries:
   users-svc:
   - apiVersion: v1
     appVersion: "1.0"
+    created: "2026-12-10T06:25:38.873828619Z"
+    description: Image Service for Kubernetes Dev
+    digest: bd341a6b99e925992b8c2716cee1d6755f74c5a9d28a3cb32ac2c390cb5cde51
+    name: users-svc
+    urls:
+    - users-svc-0.1.4.tgz
+    version: 0.1.4
+  - apiVersion: v1
+    appVersion: "1.0"
     created: "2026-11-18T00:07:16.035851496Z"
     description: Image Service for Kubernetes Dev
     digest: b84d8be6abef53fc325089700dc08466ef1919b58df367b7c8178db44d5d4e7e
@@ -504,4 +522,4 @@ entries:
     urls:
     - web-app-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-10T01:45:06.295641648Z"
+generated: "2026-12-10T06:25:38.873850906Z"
