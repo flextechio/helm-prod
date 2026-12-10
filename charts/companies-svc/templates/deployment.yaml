@@ -19,6 +19,58 @@ spec:
         app: {{ template "companies-svc.name" . }}
         release: {{ .Release.Name }}
     spec:
+      {{- /*
+        Shutdown ladder, asserted at render time: grace >= proxy preStop + maxSigtermDelay,
+        and preStop > shutdown wait >= job budget (model timeout + 42s) + 8s. Same guard as helm-staging.
+      */}}
+      {{- $proxy    := .Values.cloudSqlProxy | default dict }}
+      {{- $grace    := int (.Values.terminationGracePeriodSeconds | default 30) }}
+      {{- $preStop  := int ($proxy.preStopSleepSeconds | default 0) }}
+      {{- $envData  := (.Values.env | default dict).data | default dict }}
+      {{- /* Checked before int, which turns a typo into 0 and skips the checks below. */}}
+      {{- range $k := list "ENRICHMENT_TIMEOUT_SECONDS" "ENRICHMENT_SHUTDOWN_WAIT_SECONDS" }}
+      {{- if and (hasKey $envData $k) (not (regexMatch "^[1-9][0-9]*$" (toString (index $envData $k)))) }}
+      {{- fail (printf "env.data.%s (%q) must be a positive whole number of seconds: digits only, no unit suffix, no fraction, not 0" $k (toString (index $envData $k))) }}
+      {{- end }}
+      {{- end }}
+      {{- $waitSet  := hasKey $envData "ENRICHMENT_SHUTDOWN_WAIT_SECONDS" }}
+      {{- $wait     := int ($envData.ENRICHMENT_SHUTDOWN_WAIT_SECONDS | default 0) }}
+      {{- /* Absent, the app runs its own 110s default, so check against that. */}}
+      {{- $modelTO  := int ($envData.ENRICHMENT_TIMEOUT_SECONDS | default 110) }}
+      {{- /* Narrower than Go durations so the seconds arithmetic is exact; malformed CrashLoops the sidecar. */}}
+      {{- $delayRaw := toString ($proxy.maxSigtermDelay | default "0s") }}
+      {{- if not (regexMatch "^(0|[1-9][0-9]*)(s|m|h)$" $delayRaw) }}
+      {{- fail (printf "cloudSqlProxy.maxSigtermDelay (%q) must be a whole number of seconds, minutes or hours, such as \"10s\", \"2m\" or \"1h\"" $delayRaw) }}
+      {{- end }}
+      {{- $delaySec := int (trimSuffix "s" (trimSuffix "m" (trimSuffix "h" $delayRaw))) }}
+      {{- if hasSuffix "h" $delayRaw }}
+      {{- $delaySec = mul 3600 $delaySec }}
+      {{- else if hasSuffix "m" $delayRaw }}
+      {{- $delaySec = mul 60 $delaySec }}
+      {{- end }}
+      {{- if lt $delaySec 1 }}
+      {{- fail (printf "cloudSqlProxy.maxSigtermDelay (%q) resolves to under one second: the proxy would exit on SIGTERM with connections still open. Use at least \"1s\"" $delayRaw) }}
+      {{- end }}
+      {{- if and (gt $preStop 0) (lt $grace (add $preStop $delaySec)) }}
+      {{- fail (printf "cloudSqlProxy.preStopSleepSeconds (%d) + maxSigtermDelay (%ds) = %ds exceeds terminationGracePeriodSeconds (%d)" $preStop $delaySec (add $preStop $delaySec) $grace) }}
+      {{- end }}
+      {{- if and (gt $preStop 0) (le $grace $preStop) }}
+      {{- fail (printf "terminationGracePeriodSeconds (%d) must exceed cloudSqlProxy.preStopSleepSeconds (%d)" $grace $preStop) }}
+      {{- end }}
+      {{- if and $waitSet (le $preStop $wait) }}
+      {{- fail (printf "cloudSqlProxy.preStopSleepSeconds (%d) must exceed ENRICHMENT_SHUTDOWN_WAIT_SECONDS (%d), or the proxy exits while the app is still draining" $preStop $wait) }}
+      {{- end }}
+      {{- if gt $modelTO 0 }}
+      {{- $jobBudget := add $modelTO 42 }}
+      {{- $shutdownFloor := add $jobBudget 8 }}
+      {{- if not $waitSet }}
+      {{- fail (printf "ENRICHMENT_SHUTDOWN_WAIT_SECONDS must be set when ENRICHMENT_TIMEOUT_SECONDS is (%d): at least %ds and below cloudSqlProxy.preStopSleepSeconds (%d)" $modelTO $shutdownFloor $preStop) }}
+      {{- end }}
+      {{- if lt $wait $shutdownFloor }}
+      {{- fail (printf "ENRICHMENT_SHUTDOWN_WAIT_SECONDS (%d) must be at least %ds: the %ds job budget from ENRICHMENT_TIMEOUT_SECONDS (%d) plus 8s slack" $wait $shutdownFloor $jobBudget $modelTO) }}
+      {{- end }}
+      {{- end }}
+      terminationGracePeriodSeconds: {{ $grace }}
       containers:
         - name: {{ .Chart.Name }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
@@ -66,6 +118,12 @@ spec:
                 secretKeyRef:
                   name: companies-secrets
                   key: stripe-secret-key
+            # Billable key from a Secret created out-of-band: this chart is published publicly.
+            - name: ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: companies-enrichment
+                  key: anthropic_api_key
         - name: cloud-sql-proxy
           image: gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.1.0
           args:
@@ -73,7 +131,15 @@ spec:
             - "--credentials-file=/secrets/cloudsql/credentials.json"
             - "--structured-logs"
             - "--port=5432"
+            - "--max-sigterm-delay={{ ((.Values.cloudSqlProxy | default dict).maxSigtermDelay) | default "0s" }}"
             - "flex-rewards:asia-southeast1:flexrewards-postgres-clu"
+          {{- with (.Values.cloudSqlProxy | default dict).preStopSleepSeconds }}
+          # Native sleep, not exec: the distroless proxy image has no shell.
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: {{ . }}
+          {{- end }}
           volumeMounts:
             - name: cloudsql-instance-credentials
               mountPath: /secrets/cloudsql
