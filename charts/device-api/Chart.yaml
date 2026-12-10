@@ -1,0 +1,5 @@
+apiVersion: v1
+appVersion: "0.1"
+description: Device API for Kubernetes Production — the SSE event channel tablets hold open
+name: device-api
+version: 0.1.0

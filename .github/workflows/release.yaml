@@ -89,6 +89,7 @@ jobs:
             cloud-sql-proxy
             companies-svc
             companion-web
+            device-api
             eth-listener
             eth-svc
             flex-web

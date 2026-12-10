@@ -1,0 +1,14 @@
+apiVersion: cloud.google.com/v1
+kind: BackendConfig
+metadata:
+  name: {{ .Values.service.name }}-backendconfig
+  labels:
+    app: {{ template "device-api.name" . }}
+    chart: {{ template "device-api.chart" . }}
+    release: {{ .Release.Name }}
+    heritage: {{ .Release.Service }}
+spec:
+  timeoutSec: {{ .Values.sse.backendTimeoutSec }}
+  healthCheck:
+    type: HTTP
+    requestPath: "/healthcheck"
