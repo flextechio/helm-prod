@@ -1,4 +1,12 @@
 replicaCount: 1
+# Shutdown ladder, checked at render time in templates/deployment.yaml:
+# grace >= preStop + maxSigtermDelay, and preStop > ENRICHMENT_SHUTDOWN_WAIT_SECONDS.
+terminationGracePeriodSeconds: 175
+cloudSqlProxy:
+  # Keeps the proxy open while the app drains in-flight scans.
+  preStopSleepSeconds: 165
+  # Whole s, m or h only; not 0, which drops open connections on SIGTERM.
+  maxSigtermDelay: 10s
 
 image:
   repository: asia.gcr.io/flex-rewards/companies-service
@@ -42,6 +50,25 @@ env:
     STRIPE_CA_PRICE_ID: "price_1IJ9ggLDSN1OB5NvOZI3HrRG"
     STRIPE_UK_PRICE_ID: "price_1ITKFdLDSN1OB5NveK5opZPq"
     STRIPE_SG_TAX_ID:   "txr_1PEinBLDSN1OB5NvTpkyxlLu"
+
+    # Website scan. ANTHROPIC_API_KEY comes from the companies-enrichment Secret, never here.
+    # REQUIRED fails the rollout on a missing key instead of silently serving an empty form.
+    ENRICHMENT_REQUIRED: "true"
+    ENRICHMENT_MODEL: "claude-opus-5"
+    # Positive whole seconds; the shutdown guard in the template derives a 152s job budget.
+    ENRICHMENT_TIMEOUT_SECONDS: "110"
+    ENRICHMENT_MAX_CONCURRENT: "2"
+    ENRICHMENT_MAX_PER_USER: "5"
+    ENRICHMENT_QUOTA_WINDOW_DAYS: "30"
+    # Global backstop; degrades to an empty form rather than refusing.
+    ENRICHMENT_MAX_PER_DAY: "500"
+    ENRICHMENT_COOLDOWN_SECONDS: "30"
+    # Raise only with the 256Mi limit: an OOMKill at one replica is full downtime.
+    ENRICHMENT_MAX_IMAGE_CONCURRENT: "2"
+    # At least job budget + 8s, and below cloudSqlProxy.preStopSleepSeconds.
+    ENRICHMENT_SHUTDOWN_WAIT_SECONDS: "160"
+    # 78% of the 256Mi limit.
+    GOMEMLIMIT: "200MiB"
 
 nodeSelector: {}
 
