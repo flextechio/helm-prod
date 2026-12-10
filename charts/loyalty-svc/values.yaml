@@ -29,6 +29,7 @@ env:
     AUTHN_SVC_ADDR: authnsvc:50020
     MESSAGING_SVC_ADDR: messagingsvc:50130
     COMPANIES_SVC_ADDR: companiessvc:50160
+    POS_GATEWAY_SVC_ADDR: posgatewaysvc:50190
     GCP_PROJECT_ID: flex-rewards
     GCP_SERVICE_ACCOUNT_CRED_FILE: "/secrets/loyalty-service/loyalty-service-flex-rewards-c80f756e42fe.json"
     GCP_SERVICE_ACCOUNT_ACCESS_ID: "loyalty-service@flex-rewards.iam.gserviceaccount.com"
