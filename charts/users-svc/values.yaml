@@ -31,6 +31,7 @@ env:
     WALLETS_SVC_ADDR: "walletssvc:50080"
     IMAGE_SVC_ADDR: "imgsvc:50060"
     PERMISSIONS_SVC_ADDR: permissionssvc:50030
+    LOYALTY_SVC_ADDR: "loyaltysvc:50100"
     GCP_SERVICE_ACCOUNT_CRED_FILE: "/secrets/users-service/users-service-flex-rewards-004a43e2ec26.json"
     GCP_PROJECT_ID: "flex-rewards"
 
