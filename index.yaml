@@ -84,6 +84,15 @@ entries:
   companies-svc:
   - apiVersion: v1
     appVersion: "1.0"
+    created: "2026-12-10T01:45:06.295615068Z"
+    description: Companies Service for Kubernetes Production
+    digest: e4db0bfcd0c4e24ee9fe097a1bf68c1ce423790046ebd2b730bc5048fb271ff1
+    name: companies-svc
+    urls:
+    - companies-svc-0.1.1.tgz
+    version: 0.1.1
+  - apiVersion: v1
+    appVersion: "1.0"
     created: "2026-11-18T00:07:07.9408104Z"
     description: Companies Service for Kubernetes Production
     digest: b53930b77fff63c3256b80a729366e760be5cc849613f1dab951ac28594da2ca
@@ -495,4 +504,4 @@ entries:
     urls:
     - web-app-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-09T05:04:42.517282172Z"
+generated: "2026-12-10T01:45:06.295641648Z"
