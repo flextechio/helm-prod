@@ -110,6 +110,17 @@ entries:
     urls:
     - companion-web-0.1.0.tgz
     version: 0.1.0
+  device-api:
+  - apiVersion: v1
+    appVersion: "0.1"
+    created: "2026-12-10T06:52:06.15459853Z"
+    description: Device API for Kubernetes Production — the SSE event channel tablets
+      hold open
+    digest: 8f4e3386b5e4589155d45888c32be24b070dd43ecb20f192ef7b1d492897419d
+    name: device-api
+    urls:
+    - device-api-0.1.0.tgz
+    version: 0.1.0
   eth-listener:
   - apiVersion: v1
     appVersion: "1.0"
@@ -131,6 +142,15 @@ entries:
     - eth-svc-0.1.0.tgz
     version: 0.1.0
   flextechdev-ingress:
+  - apiVersion: v1
+    appVersion: "1.0"
+    created: "2026-12-10T06:52:06.424743574Z"
+    description: Ingress service for Kubernetes
+    digest: ac92c916a4c990bd76bba0de71256262b922d12376d4931b5ee7e1b67ea6c9c8
+    name: flextechdev-ingress
+    urls:
+    - flextechdev-ingress-0.1.2.tgz
+    version: 0.1.2
   - apiVersion: v1
     appVersion: "1.0"
     created: "2026-12-07T01:31:29.667773784Z"
@@ -522,4 +542,4 @@ entries:
     urls:
     - web-app-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-10T06:25:38.873850906Z"
+generated: "2026-12-10T06:52:06.424775643Z"
