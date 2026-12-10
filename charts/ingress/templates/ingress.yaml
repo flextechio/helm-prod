@@ -107,6 +107,15 @@ spec:
             name: webappsvc
             port:
               number: 80
+  - host: "devices.flexrewards.io"
+    http:
+      paths:
+      - pathType: ImplementationSpecific
+        backend:
+          service:
+            name: deviceapi
+            port:
+              number: 2022
   - host: "companion.flexrewards.io"
     http:
       paths:

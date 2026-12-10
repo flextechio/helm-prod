@@ -1,0 +1,66 @@
+replicaCount: 1
+
+image:
+  repository: asia.gcr.io/flex-rewards/device-api
+  tag: latest
+  pullPolicy: IfNotPresent
+
+service:
+  name: deviceapi
+  type: NodePort
+  port: 2022
+
+strategy:
+  maxSurge: 1
+  maxUnavailable: 0
+
+terminationGracePeriodSeconds: 90
+preStopSleepSeconds: 15
+
+sse:
+  backendTimeoutSec: 1800
+
+resources:
+  requests:
+    cpu: "10m"
+    memory: "256Mi"
+  limits:
+    cpu: "500m"
+    memory: "256Mi"
+
+readinessProbe:
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  timeoutSeconds: 3
+  failureThreshold: 3
+
+# Secret created out-of-band in the Prod cluster, never by this chart.
+gcp:
+  serviceAccountSecret: device-api-secrets
+  credFileName: device-api-flex-rewards-prod.json
+  credMountPath: /secrets/device-api
+
+env:
+  data:
+    LOG_ENV: "production"
+    LOG_FORMAT: "stackdriver"
+    LOG_DEBUG: "false"
+    GCP_PROJECT_ID: "flex-rewards"
+    GCP_SERVICE_ACCOUNT_CRED_FILE: "/secrets/device-api/device-api-flex-rewards-prod.json"
+    AUTHN_SVC_ADDR: "authnsvc:50020"
+    PERMISSIONS_SVC_ADDR: "permissionssvc:50030"
+    COMPANIES_SVC_ADDR: "companiessvc:50160"
+    LOYALTY_SVC_ADDR: "loyaltysvc:50100"
+    POS_GATEWAY_SVC_ADDR: "posgatewaysvc:50190"
+    CORS_ALLOWED_ORIGINS: "https://companion.flexrewards.io"
+    STREAM_MAX_LIFETIME: "25m"
+    STREAM_LIFETIME_JITTER: "2m"
+    STREAM_PING_INTERVAL: "20s"
+    DRAIN_SPREAD: "20s"
+    TOUCH_INTERVAL: "10m"
+    MAX_CONNECTIONS: "1000"
+    MAX_STREAMS_PER_DEVICE: "2"
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
